@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bible Project — ler, entender e aplicar</title>
+<meta name="description" content="Leitura da Bíblia em texto de domínio público (Tradução Brasileira, 1917), com modo de leitura focado, nota por versículo com fonte, contexto por capítulo e plano de estudo." />
+<link rel="icon" href="icone.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<a class="pular" href="#leitura">Ir para a leitura</a>
+
+<header class="barra">
+  <div class="barra-in">
+    <a class="marca" href="#leitura" data-vista="leitura">
+      <span class="marca-nome">Bible Project</span>
+      <span class="marca-tag">estudo</span>
+    </a>
+    <nav class="vistas" aria-label="Seções">
+      <button type="button" data-vista="leitura" aria-current="page">ler</button>
+      <button type="button" data-vista="contexto">entender</button>
+      <button type="button" data-vista="aplicar">aplicar</button>
+      <button type="button" data-vista="plano">plano</button>
+      <button type="button" data-vista="como-usar">soldado</button>
+    </nav>
+    <button class="btn btn-linha btn-barra" type="button" data-vista="busca">Referência</button>
+    <button class="btn btn-linha btn-barra tema" type="button" id="btnTema" aria-pressed="false">escuro</button>
+  </div>
+</header>
+
+<main id="topo">
+
+  <!-- ------------------------------------------------------------- ler -->
+  <section class="vista" id="v-leitura" data-painel="leitura" aria-labelledby="leituraRef">
+    <div class="leitura-cabeca">
+      <p class="rotulo">Tradução Brasileira · 1917 · domínio público</p>
+      <h1 id="leituraRef">—</h1>
+      <div class="leitura-nav">
+        <button class="btn btn-linha" id="btnAnterior" type="button" aria-label="Capítulo anterior">← anterior</button>
+        <button class="btn btn-linha" id="btnProximo" type="button" aria-label="Próximo capítulo">próximo →</button>
+        <button class="btn btn-linha" id="btnCapitulo" type="button" aria-expanded="false" aria-controls="selecaoLeitura">capítulo</button>
+      </div>
+    </div>
+
+    <div class="retomar" id="retomar" hidden>
+      <p class="retomar-txt" id="retomarTxt"></p>
+      <div class="retomar-acoes">
+        <button class="btn btn-cheio" type="button" id="btnRetomar">Voltar ao versículo</button>
+        <button class="btn btn-linha" type="button" id="btnComecar">Começar do início</button>
+      </div>
+    </div>
+
+    <div class="progresso-leitura" role="presentation"><i id="progressoLeitura"></i></div>
+
+    <div class="leitura-selecao" id="selecaoLeitura" hidden>
+      <label class="campo"><span class="campo-rotulo">Livro</span><select id="selLivro"></select></label>
+      <label class="campo"><span class="campo-rotulo">Capítulo</span><select id="selCapitulo"></select></label>
+    </div>
+
+    <ol class="versos" id="versos"></ol>
+
+    <section class="notas-capitulo" id="notasCapitulo" hidden></section>
+
+    <div class="leitura-fim">
+      <button class="btn btn-linha" type="button" data-vista="contexto">Entender este capítulo</button>
+      <button class="btn btn-linha" type="button" data-vista="aplicar">Aplicar este capítulo</button>
+    </div>
+
+    <p class="nota-campo">
+      Texto da Tradução Brasileira (1917), em domínio público, obtido do repositório
+      <a href="https://github.com/damarals/biblias" rel="noopener">damarals/biblias</a>.
+      Ortografia conforme o arquivo de origem.
+    </p>
+  </section>
+
+  <!-- ---------------------------------------------------------- entender -->
+  <section class="vista" id="v-contexto" data-painel="contexto" aria-labelledby="contexto-titulo" hidden>
+    <p class="rotulo">entender</p>
+    <h2 id="contexto-titulo">Entender</h2>
+    <p class="linha-fina">Resumo escrito por este site a partir da fonte citada em cada bloco. Onde a pesquisa diverge, o texto diz que diverge.</p>
+    <div id="blocoContexto"></div>
+    <div class="leitura-fim">
+      <button class="btn btn-linha" type="button" data-vista="leitura">Voltar à leitura</button>
+      <button class="btn btn-linha" type="button" data-vista="aplicar">Aplicar este capítulo</button>
+    </div>
+  </section>
+
+  <!-- ----------------------------------------------------------- aplicar -->
+  <section class="vista" id="v-aplicar" data-painel="aplicar" aria-labelledby="aplicar-titulo" hidden>
+    <p class="rotulo">aplicar</p>
+    <h2 id="aplicar-titulo">Aplicar</h2>
+    <p class="linha-fina">Duas perguntas por capítulo. As respostas ficam salvas neste navegador, por capítulo.</p>
+    <div id="blocoAplicacao"></div>
+    <div class="leitura-fim">
+      <button class="btn btn-linha" type="button" data-vista="leitura">Voltar à leitura</button>
+      <button class="btn btn-linha" type="button" data-vista="plano">Ver o plano</button>
+    </div>
+  </section>
+
+  <!-- -------------------------------------------------------------- plano -->
+  <section class="vista" id="v-plano" data-painel="plano" aria-labelledby="plano-titulo" hidden>
+    <p class="rotulo">estudar</p>
+    <h2 id="plano-titulo">Plano de 30 dias</h2>
+    <p class="linha-fina">
+      Proposta deste site — não é calendário litúrgico nem plano de igreja. Progresso, marcador e
+      anotações ficam neste navegador.
+    </p>
+    <div class="progresso" role="group" aria-label="Progresso do plano">
+      <span class="progresso-num" id="progressoNum">0/30</span>
+      <span class="progresso-barra"><i id="progressoBarra"></i></span>
+      <button class="btn btn-linha" id="btnContinuar" type="button">Continuar de onde parei</button>
+    </div>
+    <ol class="plano-lista" id="planoLista"></ol>
+  </section>
+
+  <!-- ---------------------------------------------------------- como usar -->
+  <section class="vista" id="v-como-usar" data-painel="como-usar" aria-labelledby="soldado-titulo" hidden>
+    <p class="rotulo">como usar</p>
+    <h2 id="soldado-titulo">Como eu uso isto como soldado de Cristo</h2>
+    <p class="linha-fina">Primeira pessoa, rotina concreta, sem promessa de resultado. Se não servir para o seu dia, muda o horário e mantém a ordem.</p>
+
+    <article class="guia">
+      <h3>A moldura: serviço com hora marcada</h3>
+      <p>
+        2 Timóteo 2:3–4: «Sofre comigo como bom soldado de Cristo Jesus. Nenhum soldado em
+        serviço se embaraça com os negócios desta vida, para que possa agradar àquele que o
+        alistou.» O que me interessa ali não é força de vontade: é <strong>serviço com hora
+        marcada</strong>. Soldado não treina quando está com vontade, e não escolhe o dia.
+      </p>
+      <p>
+        Aqui isso vira três coisas pequenas: o mesmo horário (21:00), o mesmo tempo (20 minutos) e
+        o mesmo lugar (mesa, sem celular por perto). Não é intensidade. É repetição.
+      </p>
+
+      <h3>1. Disciplina diária — 20 minutos</h3>
+      <ol>
+        <li><strong>Leio o capítulo uma vez, sem parar (5 min).</strong> Se travar num termo, não paro: anoto e sigo.</li>
+        <li><strong>Volto nos versículos que ficaram abertos (5 min).</strong> Abro a nota do versículo quando houver — cada uma tem fonte. Versículo sem nota continua sem nota: não invento explicação.</li>
+        <li><strong>Leio o «entender» do capítulo (3 min).</strong> Quem escreveu, para quem, o que está acontecendo, o que observar.</li>
+        <li><strong>Respondo as duas perguntas do «aplicar» (5 min).</strong> Uma frase sobre hoje, uma ação com dia marcado. Salvo.</li>
+        <li><strong>Oro em voz alta (2 min).</strong> Uma frase, não um discurso: o que eu entendi e o que eu vou fazer.</li>
+      </ol>
+
+      <h3>2. Memorização — um versículo por semana</h3>
+      <p>
+        Escolho um versículo do capítulo que li, não um versículo solto e bonito. Escrevo à mão no
+        primeiro dia. Leio em voz alta três vezes por dia: antes da leitura e antes de dormir. No
+        domingo, recito sem olhar. Se travei, repito o mesmo versículo na semana seguinte — não
+        troco por outro para não parecer atrasado.
+      </p>
+
+      <h3>3. Diário — uma linha por dia</h3>
+      <p>Três campos, sempre os mesmos, no caderno ou na anotação do versículo:</p>
+      <ul>
+        <li><strong>O que o texto diz</strong> — com as minhas palavras, não copiado.</li>
+        <li><strong>O que eu fiz</strong> — a ação do dia, com hora e resultado. «Não fiz» também conta.</li>
+        <li><strong>O que eu não entendi</strong> — fica registrado para voltar depois.</li>
+      </ul>
+      <p>Sem registro, a semana vira impressão. No sábado eu leio o diário e vejo o padrão, não a intenção.</p>
+
+      <h3>4. Oração e exame — cinco minutos antes de dormir</h3>
+      <ol>
+        <li>Onde eu obedeci hoje no que li, e o que isso me custou?</li>
+        <li>Onde eu troquei obediência por detalhe de forma — horário, ambiente, ritual — para parecer certo?</li>
+        <li>O que eu já tenho a palavra e ainda não tenho o resultado — e o que eu faço nesse intervalo?</li>
+      </ol>
+      <p>Fecho com a frase de oração do dia e durmo. O exame confere a rota; não é autoflagelação.</p>
+
+      <h3>5. Quando eu falho</h3>
+      <p>
+        Retomo no dia seguinte do calendário, sem pagar dívida e sem acumular dois capítulos. O dia
+        perdido fica perdido. O plano não é nota a recuperar; é rotina a manter.
+      </p>
+
+      <h3>O que isto não é</h3>
+      <ul>
+        <li>Não é promessa de prosperidade, cura ou resposta rápida.</li>
+        <li>Não é versículo arrancado do contexto para consolar.</li>
+        <li>Não é doutrina inventada: nota sem fonte não entra aqui.</li>
+        <li>Não é substituto de igreja, de pastor nem de leitura com gente.</li>
+      </ul>
+    </article>
+  </section>
+
+  <!-- -------------------------------------------------------- referência -->
+  <section class="vista" id="v-busca" data-painel="busca" aria-labelledby="busca-titulo" hidden>
+    <p class="rotulo">ir a uma referência</p>
+    <h2 id="busca-titulo">Ir a uma referência</h2>
+    <form id="formBusca" class="busca-form">
+      <label class="campo">
+        <span class="campo-rotulo">Referência</span>
+        <input id="campoRef" placeholder="Jo 3:16 · Sl 23 · 1Co 13:4-7 · Gênesis 1" autocomplete="off" />
+      </label>
+      <button class="btn btn-cheio" type="submit">Abrir</button>
+    </form>
+    <p class="aviso" id="buscaAviso" role="status" aria-live="polite"></p>
+    <dl class="ficha ficha-busca" aria-label="O que tem no site">
+      <div><dt>livros</dt><dd id="fLivros">66</dd></div>
+      <div><dt>capítulos</dt><dd id="fCapitulos">1.189</dd></div>
+      <div><dt>versículos</dt><dd id="fVersiculos">31.100</dd></div>
+      <div><dt>contextos</dt><dd id="fContextos">0</dd></div>
+      <div><dt>notas com fonte</dt><dd id="fNotas">0</dd></div>
+      <div><dt>tradução</dt><dd>TB 1917</dd></div>
+    </dl>
+    <p class="nota-campo">Atalhos: <a href="#leitura" data-vista="leitura">voltar à leitura</a> · <a href="#plano" data-vista="plano">plano de 30 dias</a></p>
+  </section>
+
+</main>
+
+<aside class="painel-nota" id="painelNota" hidden aria-labelledby="painelNotaTitulo" role="dialog" aria-modal="false">
+  <div class="painel-topo">
+    <h2 class="painel-titulo" id="painelNotaTitulo">Nota do versículo</h2>
+    <button class="painel-fechar" type="button" id="btnFecharNota" aria-label="Fechar nota">×</button>
+  </div>
+  <div class="painel-corpo" id="painelNotaCorpo"></div>
+</aside>
+
+<footer class="rodape">
+  <p>
+    Texto bíblico: Tradução Brasileira (1917), domínio público ·
+    <a href="https://github.com/damarals/biblias" rel="noopener">fonte do arquivo</a> ·
+    nota por versículo e contexto, cada um com a fonte declarada
+  </p>
+  <p><a href="#leitura" data-vista="leitura">topo</a></p>
+</footer>
+
+<script src="dados/tb.js"></script>
+<script src="busca.js"></script>
+<script src="plano.js"></script>
+<script src="contextos.js"></script>
+<script src="notas-verso.js"></script>
+<script src="leitor.js"></script>
+</body>
+</html>

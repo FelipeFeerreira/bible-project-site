@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Bíblia do Templário">
+  <rect width="64" height="64" fill="#f4ead6"/>
+  <rect x="14" y="10" width="36" height="44" fill="none" stroke="#2b2118" stroke-width="2"/>
+  <path d="M32 12v40" stroke="#6d2b2b" stroke-width="3"/>
+  <path d="M20 20h9M20 26h9M35 20h9M35 26h9" stroke="#2b2118" stroke-width="1.6"/>
+</svg>
