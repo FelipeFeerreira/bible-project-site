@@ -96,3 +96,13 @@ function romano(n) {
     return s;
   }, "");
 }
+
+/* A ordem das folhas: obra ou abertura, texto, anotações quando sobra uma página, obra e fim.
+   No livro aberto o fim cai sempre na direita, e a obra do fim fica de frente para ele. */
+function juntarPaginas(trechos, obras, duplo) {
+  var texto = trechos.map(function (t, i) { return { tipo: "texto", trechos: t, primeira: i === 0 }; });
+  var antes = obras.comeco ? [{ tipo: "obra", lugar: "comeco" }] : duplo ? [{ tipo: "abertura" }] : [];
+  var depois = (obras.fim ? [{ tipo: "obra", lugar: "fim" }] : []).concat({ tipo: "fim" });
+  var sobra = duplo && (antes.length + texto.length + depois.length) % 2 ? [{ tipo: "anotacoes" }] : [];
+  return antes.concat(texto, sobra, depois);
+}

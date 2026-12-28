@@ -128,6 +128,19 @@ function paginaDeAbertura() {
     "</div></div>";
 }
 
+/* Pintura ou gravura de um episódio do capítulo. O arquivo só é pedido aqui, quando a página aparece. */
+function paginaDeObra(pagina) {
+  var o = obrasDoCapitulo(livroAtual().c, posicao.capitulo)[pagina.lugar];
+  var ctx = livroUI.duplo && pagina.lugar === "comeco" && contextoDoCapitulo(livroAtual().c, posicao.capitulo);
+  return '<div class="pagina pagina-obra">' + correnteHtml() + '<figure class="obra">' +
+    '<img src="img/obras/' + o.id + '.webp" alt="' + esc(o.alt) + '" width="' + o.largura + '" height="' + o.altura + '" decoding="sync" draggable="false">' +
+    '<figcaption><p class="obra-titulo">' + esc(o.titulo) + "</p><p>" + esc(o.autor + ", " + o.ano) + "</p>" +
+    '<p class="obra-passagem">' + esc(nomeDaPassagem(o.leitura)) + "</p>" +
+    '<p class="credito"><a href="' + esc(o.url) + '" rel="noopener" target="_blank">' + esc(o.fonte + ", " + o.licenca) + "</a></p></figcaption></figure>" +
+    (ctx ? '<p class="abertura-ctx">' + esc(ctx.acontecendo) + '</p><p class="abertura-fonte">Resumo deste site · ' +
+      esc(fontesCurtas(ctx.fontes)) + "</p>" : "") + "</div>";
+}
+
 function paginaDeAnotacoes() {
   return '<div class="pagina pagina-pautada">' + correnteHtml() + "<h2>Suas anotações</h2>" +
     '<div class="pauta" data-pauta></div></div>';
@@ -158,7 +171,7 @@ function capaHtml() {
 function paginaHtml(i) {
   var p = livroUI.paginas[i];
   if (!p) return "";
-  return { texto: paginaDeTexto, abertura: paginaDeAbertura, anotacoes: paginaDeAnotacoes, fim: paginaDeFim }[p.tipo](p);
+  return { texto: paginaDeTexto, obra: paginaDeObra, abertura: paginaDeAbertura, anotacoes: paginaDeAnotacoes, fim: paginaDeFim }[p.tipo](p);
 }
 
 /* -------------------------------------------------------------- medir e paginar */
@@ -200,12 +213,7 @@ function montarCapitulo() {
   regua.remove();
 
   livroUI.versos = trechos;
-  livroUI.paginas = trechos.map(function (t, i) { return { tipo: "texto", trechos: t, primeira: i === 0 }; });
-  if (livroUI.duplo) {
-    livroUI.paginas.unshift({ tipo: "abertura" });
-    if (livroUI.paginas.length % 2 === 0) livroUI.paginas.push({ tipo: "anotacoes" });
-  }
-  livroUI.paginas.push({ tipo: "fim" });
+  livroUI.paginas = juntarPaginas(trechos, obrasDoCapitulo(livroAtual().c, posicao.capitulo), livroUI.duplo);
 }
 
 /* Quando a nota de uma palavra não cabe, o corte cai no meio da linha. Recua até a última linha cheia. */
@@ -223,8 +231,18 @@ function recuarAteLinhaCheia(lista, alturaDoUltimo) {
 }
 
 function indiceDoVerso(verso) {
-  var i = paginaDoVerso(livroUI.versos, verso) + (livroUI.duplo ? 1 : 0);
+  return folhaDaPagina(livroUI.paginas.findIndex(function (p) { return p.tipo === "texto"; }) + paginaDoVerso(livroUI.versos, verso));
+}
+
+/* No livro aberto, o índice é sempre o da página da esquerda. */
+function folhaDaPagina(i) {
   return livroUI.duplo ? i - (i % 2) : i;
+}
+
+/* Onde retomar a leitura. Quem ainda não saiu do versículo 1 começa do começo, com a obra se houver. */
+function indiceGuardado() {
+  var verso = versoGuardado();
+  return verso > 1 ? indiceDoVerso(verso) : 0;
 }
 
 /* ------------------------------------------------------------------- pintar */
@@ -285,6 +303,9 @@ function registrarLeitura() {
       return guardarRolagem(r, livroAtual().c, posicao.capitulo, ultimo.verso, capituloAtual().length);
     });
   }
+  livroUI.paginas.slice(livroUI.indice, livroUI.indice + (livroUI.duplo ? 2 : 1)).forEach(function (p) {
+    if (p.tipo === "obra") fala += ", obra: " + obrasDoCapitulo(livroAtual().c, posicao.capitulo)[p.lugar].titulo;
+  });
   $("falaPagina").textContent = fala;
 }
 
@@ -473,7 +494,7 @@ function abrirLivro() {
   if (livroUI.aberto) return;
   var capa = capaHtml();
   livroUI.aberto = true;
-  livroUI.indice = indiceDoVerso(versoGuardado());
+  livroUI.indice = indiceGuardado();
   alterarEstudo(function (e) { e.ultimo = { livro: posicao.livro, capitulo: posicao.capitulo }; });
   var f = faces(livroUI.indice);
   pintarControles();
@@ -492,16 +513,17 @@ function fecharLivro() {
   girarFolha({ esq: "", dir: f.dir, frente: capaHtml(), verso: f.esq || '<div class="contracapa"></div>', sentido: -1, duracao: DURACAO_CAPA, capa: true }, pintarLivro);
 }
 
-/* Mudou o tamanho da janela ou a letra carregou: pagina de novo e fica no mesmo versículo. */
+/* Mudou o tamanho da janela ou a letra carregou: pagina de novo e fica no mesmo versículo, ou na mesma obra. */
 function repaginar(forcar) {
   if ($("mesa").clientWidth === 0) return; // o livro está atrás de outra seção
   if (!forcar && medirMesa() === livroUI.medida) return;
   terminarVirada();
   var primeiro = versosAbertos()[0];
-  var noFim = livroUI.paginas.length && !primeiro && livroUI.indice > 0;
+  var aberta = livroUI.paginas[livroUI.indice];
   montarCapitulo();
-  if (noFim) livroUI.indice = livroUI.duplo ? livroUI.paginas.length - 2 : livroUI.paginas.length - 1;
-  else livroUI.indice = primeiro ? indiceDoVerso(primeiro.verso) : 0;
+  livroUI.indice = primeiro ? indiceDoVerso(primeiro.verso) : Math.max(0, folhaDaPagina(livroUI.paginas.findIndex(function (p) {
+    return aberta && p.tipo === aberta.tipo && p.lugar === aberta.lugar;
+  })));
   pintarLivro();
 }
 

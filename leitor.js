@@ -300,6 +300,7 @@ function pintarFicha() {
   $("fVersiculos").textContent = versos.toLocaleString("pt-BR");
   $("fContextos").textContent = capitulosComContexto();
   $("fNotas").textContent = totalNotas();
+  $("fObras").textContent = capitulosComObra();
 }
 
 function capitulosComNota() {
@@ -440,7 +441,7 @@ function abrirOndeParou() {
   var vista = vistaDoHash();
   livroUI.aberto = vista === "leitura"; // recarregou no meio da leitura: já aparece aberto
   mostrarVista(vista);
-  if (livroUI.aberto) livroUI.indice = indiceDoVerso(versoGuardado());
+  if (livroUI.aberto) livroUI.indice = indiceGuardado();
   if (vistaAtual === "leitura") pintarLivro();
   // a largura das letras muda quando a fonte do livro chega
   Promise.all(LETRAS_DO_LIVRO.map(function (f) { return document.fonts.load(f); })).then(function () { repaginar(true); });

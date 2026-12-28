@@ -18,7 +18,7 @@ Versículo é `LIVRO.CAPITULO.VERSICULO` e capítulo é `LIVRO.CAPITULO`, com o 
 
 **`tb.js`** (`BIBLIA`): Tradução Brasileira, 1917, domínio público. `livros[]` tem `c` (código), `n` (nome), `a` (abreviação) e `caps[capítulo][versículo]`, contando do zero. Não editar à mão.
 
-**`idiomas.js`** (`IDIOMAS`): as línguas do texto, com versão, ano, licença, fonte e `pasta`.
+**`idiomas.js`** (`IDIOMAS`): as línguas do texto, com versão, ano, licença, fonte, `pasta` e `uso`, que diz o que resolver antes de pôr aquele texto num app ou jogo. A explicação e as fontes estão em [`LICENCAS.md`](LICENCAS.md).
 
 **`en/` e `de/`** (`TEXTO_EN_JHN`, `TEXTO_DE_JHN`): King James e Luther 1912, um arquivo por livro, no formato de `caps`. A numeração é a da Tradução Brasileira, então a mesma chave serve às três. Para isso, dois pares de versículos foram juntados nas duas línguas: Jó 42:16-17 e 2 Coríntios 13:12-13. Gerados por `tools-textos.mjs`.
 
@@ -40,6 +40,25 @@ Versículo é `LIVRO.CAPITULO.VERSICULO` e capítulo é `LIVRO.CAPITULO`, com o 
 
 **`epoca.js`** (`EPOCA`): `itens[]` com história e leitura da época dos templários. Não é nota nem texto bíblico. Cada item tem `id`, `titulo`, `leitura` (capítulos em que aparece), `texto`, `citacao` opcional (`original`, `lingua`, `traducao`, `tradutor`), `aviso` opcional (o que a fonte não prova) e `fontes`.
 
+**`obras.js`** (`OBRAS`): pinturas e gravuras. `obras` tem uma ficha por `id`; o arquivo é `img/obras/<id>.webp`. `capitulos` diz onde cada uma aparece: `comeco`, `fim` ou os dois, com a `leitura` que ela retrata.
+
+| Campo | O que é |
+|---|---|
+| `titulo`, `autor`, `ano` | a legenda; `c.` no ano quer dizer «cerca de» |
+| `morte` | ano em que o autor morreu, até 1925 |
+| `licenca` | `domínio público` ou `CC0`, como está na página do arquivo |
+| `fonte`, `url` | de onde veio, e a página do arquivo |
+| `largura`, `altura` | do webp, em pixels |
+| `alt` | o que se vê, para quem não vê a imagem |
+
+Para acrescentar uma obra:
+
+1. Leia a passagem e olhe a imagem: só entra se a cena é aquela.
+2. Confira a licença na página do arquivo, não só na busca.
+3. Corte moldura e margem de museu, reduza para caber em 900×1000 px e salve em webp com até 100 KB.
+4. Escreva a ficha e o lugar em `obras.js`. A mesma obra pode servir a dois capítulos.
+5. Rode `npm test` e `npm run medir`.
+
 **Citação**, em `fontes`: `{ "id": "isbe", "onde": "verbete «Deep»", "url": "…" }`. O `id` existe em `fontes.js`; `onde` é o lugar na obra; `url` leva à página exata, quando há.
 
 ## O estudo do leitor
@@ -57,4 +76,4 @@ Cópia da versão 1, sem esses campos, continua entrando.
 
 - Sem fonte, não entra. Divergência entra escrita como divergência.
 - Texto simples, sem HTML: cada tela formata do seu jeito.
-- `npm test` confere chaves, palavras, referências e fontes.
+- `npm test` confere chaves, palavras, referências, fontes e a ficha, o peso e a medida de cada obra.

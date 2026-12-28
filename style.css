@@ -182,6 +182,15 @@ html[data-tema="escuro"] .duplo .lado-dir .pagina::after { background: linear-gr
 .duplo .lado-dir .pagina-texto { padding-right: calc(var(--margem) + 30px); }
 .duplo { --margem: clamp(92px, 9.4vw, 150px); }
 
+.pagina-obra { gap: 8px; }
+.obra { flex: 1; margin: 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding-left: 12px; text-align: center; }
+.obra img { flex: 0 1 auto; min-height: 0; width: 100%; height: auto; object-fit: contain; font-size: 1rem; line-height: 1.4; }
+.obra figcaption { font-size: 1rem; line-height: 1.35; color: var(--tinta-2); }
+.obra-titulo { font: 400 1.25rem/1.25 var(--titulo); color: var(--vinho); text-wrap: balance; }
+.obra-passagem { font-style: italic; }
+.duplo .obra { padding-left: 0; }
+.pagina-obra .abertura-ctx, .pagina-obra .abertura-fonte { text-align: center; }
+
 .corrente { display: flex; justify-content: space-between; padding-left: 44px; font-family: var(--titulo); font-size: 1rem; line-height: 1.6; color: var(--tinta-2); }
 .corrente span:last-child { color: var(--vinho); }
 

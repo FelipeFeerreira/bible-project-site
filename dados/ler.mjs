@@ -14,6 +14,7 @@ export const ARQUIVOS = {
   NOTAS: "notas.js",
   CONTEXTOS: "contextos.js",
   EPOCA: "epoca.js",
+  OBRAS: "obras.js",
   FONTES: "fontes.js",
 };
 
