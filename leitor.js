@@ -26,6 +26,7 @@ function mostrarVista(nome, opcoes) {
   var fechado = nome === "capa";
   vistaAtual = fechado ? "leitura" : nome;
   if (vistaAtual !== "leitura") terminarVirada();
+  desistirDoTexto();
   fecharNota();
   document.querySelectorAll("[data-painel]").forEach(function (sec) {
     sec.hidden = sec.getAttribute("data-painel") !== vistaAtual;
@@ -95,14 +96,19 @@ function abrirVerso(n, gatilho) {
   var painel = $("painelNota");
   versoAberto = n;
   $("painelNotaTitulo").textContent = refAtual() + ":" + n;
+  var pintar = '<div class="cores" role="group" aria-label="Cor do versículo">' + CORES.map(function (cor) {
+    return '<button type="button" class="amostra" data-cor="' + cor + '" aria-label="' + cor + '" title="' + cor + '"></button>';
+  }).join("") + '<button class="btn" type="button" id="btnTirarCor">Tirar a cor</button></div>';
   var anotar = '<label class="campo"><span>Sua anotação</span><textarea id="campoAnotacao" rows="4">' +
     esc(notaDoVerso(estado, livro, posicao.capitulo, n)) + "</textarea></label>" +
     '<div class="painel-linha"><button class="btn" type="button" id="btnMarcar"></button><span class="aviso" id="avisoAnotacao" role="status"></span></div>';
   var explicar = notas.length ? '<div class="painel-notas">' + notas.map(notaHtml).join("") + "</div>" : "";
   var veioDaNota = !!gatilho && gatilho.classList.contains("nota-rodape");
-  $("painelNotaCorpo").innerHTML = '<p class="painel-verso">' + esc(capituloAtual()[n - 1]) + "</p>" +
-    (veioDaNota ? explicar + anotar : anotar + explicar);
+  $("painelNotaCorpo").innerHTML = '<p class="painel-verso" lang="' + idioma.lingua + '"><span class="tinta">' + esc(capituloAtual()[n - 1]) + "</span></p>" +
+    (idioma.pasta ? '<p class="painel-idioma">' + esc(idioma.versao) + ". As notas são em português, sobre a Tradução Brasileira.</p>" : "") +
+    (veioDaNota ? explicar + pintar + anotar : pintar + anotar + explicar);
   pintarMarcar();
+  pintarCorNoPainel();
   // abre do lado oposto, para não cobrir o versículo que está sendo anotado
   painel.classList.toggle("painel-esq", !!(gatilho && gatilho.closest(".lado-dir")) && livroUI.duplo);
   painel.hidden = false;
@@ -117,6 +123,15 @@ function pintarMarcar() {
   var marcado = ehMarcador(estado, livroAtual().c, posicao.capitulo, versoAberto);
   $("btnMarcar").textContent = marcado ? "Tirar a fita" : "Marcar com a fita";
   $("btnMarcar").setAttribute("aria-pressed", String(marcado));
+}
+
+function pintarCorNoPainel() {
+  var atual = corDoVerso(estado, livroAtual().c, posicao.capitulo, versoAberto);
+  document.querySelectorAll("#painelNota .amostra").forEach(function (b) {
+    b.setAttribute("aria-pressed", String(b.getAttribute("data-cor") === atual));
+  });
+  pintarCor(document.querySelector("#painelNota .painel-verso"), atual);
+  $("btnTirarCor").disabled = !atual;
 }
 
 function fecharNota() {
@@ -145,6 +160,13 @@ function ligarPainel() {
       definirMarcador(e, livroAtual().c, posicao.capitulo, tirar ? null : versoAberto);
     });
     pintarMarcar();
+    pintarAnotacoesDoLivro();
+  });
+  $("painelNota").addEventListener("click", function (ev) {
+    var b = ev.target.closest(".amostra, #btnTirarCor");
+    if (!b) return;
+    alterarEstudo(function (e) { definirCor(e, livroAtual().c, posicao.capitulo, versoAberto, b.getAttribute("data-cor")); });
+    pintarCorNoPainel();
     pintarAnotacoesDoLivro();
   });
   document.addEventListener("keydown", function (ev) {
@@ -208,14 +230,14 @@ function pintarAnotacoes() {
     ? capitulos.map(function (c) {
       var ref = c.livro.n + " " + c.capitulo;
       return "<section><h3>" + esc(ref) + "</h3>" + c.versos.map(function (v) {
-        return '<article class="anotacao"><p class="painel-verso"><b>' + v.n + "</b> " + esc(v.texto) + "</p>" +
-          '<p class="a-mao">' + esc(v.nota) + '</p><button class="btn" type="button" data-ir="' + esc(ref + ":" + v.n) + '">Abrir ' +
+        return '<article class="anotacao"><p class="painel-verso"' + (v.cor ? ' data-cor="' + v.cor + '"' : "") + "><b>" + v.n +
+          '</b> <span class="tinta">' + esc(v.texto) + "</span></p>" + (v.nota ? '<p class="a-mao">' + esc(v.nota) + "</p>" : "") + '<button class="btn" type="button" data-ir="' + esc(ref + ":" + v.n) + '">Abrir ' +
           esc(ref + ":" + v.n) + "</button></article>";
       }).join("") + (c.aplicacao ? PERGUNTAS_APLICACAO.map(function (p) {
         return c.aplicacao[p.campo] ? '<p><b>' + esc(p.rotulo) + '</b> <span class="a-mao">' + esc(c.aplicacao[p.campo]) + "</span></p>" : "";
       }).join("") : "") + "</section>";
     }).join("")
-    : "<p>Nenhuma ainda. No livro, abra o número de um versículo e escreva.</p>";
+    : "<p>Nenhuma ainda. No livro, abra o número de um versículo para escrever ou pintar.</p>";
 }
 
 function baixar(nome, texto, tipo) {
@@ -241,7 +263,8 @@ function importarTexto(texto) {
   });
   alterarRolagem(function (r) { return juntarRolagem(r, copia.rolagem); });
   $("avisoCopia").textContent = salvou
-    ? "Cópia juntada: " + resumo.novas + " novas, " + resumo.juntadas + " somadas às suas, " + resumo.iguais + " já estavam aqui. Nada foi apagado."
+    ? "Cópia juntada. Anotações: " + resumo.novas + " novas, " + resumo.juntadas + " somadas às suas, " + resumo.iguais +
+      " já estavam aqui. Capítulos lidos: " + resumo.lidos + " novos. Cores: " + resumo.cores + " novas. Nada foi apagado."
     : "A cópia foi lida, mas não coube neste navegador.";
   pintarAnotacoes();
 }
@@ -299,6 +322,7 @@ function pintarCapitulos(escolhido) {
 function pintarIndice() {
   $("selLivro").value = String(posicao.livro);
   pintarCapitulos(posicao.capitulo);
+  pintarLidos();
 }
 
 /* Abre "Jo 3:16"; devolve o resultado para quem quiser mostrar o motivo. */
@@ -386,6 +410,7 @@ function ligarNavegacao() {
     pintarAnotacoesDoLivro();
     if (vistaAtual === "anotacoes") pintarAnotacoes();
     if (vistaAtual === "plano") pintarPlano();
+    if (vistaAtual === "indice") pintarLidos();
   });
 }
 
@@ -397,6 +422,8 @@ function iniciar() {
   ligarAplicacao();
   ligarCopia();
   ligarIndice();
+  ligarIdioma();
+  ligarLidos();
   ligarPlano();
   pintarFicha();
   $("blocoEpoca").innerHTML = EPOCA.itens.map(epocaHtml).join("");
@@ -405,6 +432,11 @@ function iniciar() {
   if (ultimo && BIBLIA.livros[ultimo.livro] && BIBLIA.livros[ultimo.livro].caps[ultimo.capitulo - 1]) {
     posicao = { livro: ultimo.livro, capitulo: ultimo.capitulo };
   }
+  var salvo = acharIdioma(lerTexto(CHAVE_IDIOMA));
+  carregarTexto(salvo, posicao.livro, function () { usarIdioma(salvo); abrirOndeParou(); }, abrirOndeParou);
+}
+
+function abrirOndeParou() {
   var vista = vistaDoHash();
   livroUI.aberto = vista === "leitura"; // recarregou no meio da leitura: já aparece aberto
   mostrarVista(vista);

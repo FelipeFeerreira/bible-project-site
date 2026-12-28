@@ -40,7 +40,7 @@ var PLANO = [
 ];
 
 function estudoVazio() {
-  return { plano: {}, marcador: null, notas: {}, aplicacao: {}, ultimo: null };
+  return { plano: {}, marcador: null, notas: {}, aplicacao: {}, lidos: {}, cores: {}, ultimo: null };
 }
 
 /** Normaliza o que veio do localStorage: nunca confia no formato. */
@@ -51,6 +51,8 @@ function lerEstudo(bruto) {
   if (bruto.marcador && typeof bruto.marcador === "object") base.marcador = bruto.marcador;
   if (bruto.notas && typeof bruto.notas === "object") base.notas = bruto.notas;
   if (bruto.aplicacao && typeof bruto.aplicacao === "object") base.aplicacao = bruto.aplicacao;
+  if (bruto.lidos && typeof bruto.lidos === "object") base.lidos = bruto.lidos;
+  if (bruto.cores && typeof bruto.cores === "object") base.cores = bruto.cores;
   if (bruto.ultimo && typeof bruto.ultimo === "object") base.ultimo = bruto.ultimo;
   return base;
 }

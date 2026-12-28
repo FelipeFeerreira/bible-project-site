@@ -22,11 +22,13 @@
     <button type="button" data-vista="plano">plano</button>
     <button type="button" data-vista="como-usar">soldado</button>
   </nav>
+  <select class="btn-barra" id="selIdioma" aria-label="Língua do texto bíblico"></select>
   <button class="btn-barra" type="button" data-vista="indice">Índice</button>
   <button class="btn-barra" type="button" id="btnTema" aria-pressed="false">escuro</button>
 </header>
 
 <p class="aviso-geral" id="avisoGeral" role="alert" hidden></p>
+<p class="aviso-texto" id="avisoTexto" role="status" hidden></p>
 
 <main id="topo">
 
@@ -70,7 +72,7 @@
   <!-- --------------------------------------------------------- anotações -->
   <section class="vista folha-solta" data-painel="anotacoes" aria-labelledby="anotacoes-titulo" hidden>
     <h2 id="anotacoes-titulo">Suas anotações</h2>
-    <p class="linha-fina">Ficam só neste navegador. Limpar os dados do navegador apaga tudo: baixe uma cópia de vez em quando.</p>
+    <p class="linha-fina">Anotações, cores e capítulos lidos ficam só neste navegador. Limpar os dados do navegador apaga tudo: baixe uma cópia de vez em quando. Aqui os versículos aparecem em português.</p>
     <div class="acoes">
       <button class="btn btn-cheio" type="button" id="btnExportar">Baixar cópia</button>
       <button class="btn" type="button" id="btnImportar">Importar cópia</button>
@@ -189,6 +191,15 @@
     </form>
     <p class="aviso" id="buscaAviso" role="status"></p>
 
+    <h3>Língua do texto</h3>
+    <label class="campo"><span class="so-leitor">Língua do texto bíblico</span><select id="campoIdioma"></select></label>
+    <p class="credito" id="sobreIdioma"></p>
+
+    <h3>Capítulos lidos</h3>
+    <p class="contagem" id="lidosTotal"></p>
+    <p class="linha-fina" id="lidosComo"></p>
+    <div id="lidosLivros"></div>
+
     <h3>Capítulos com notas de rodapé</h3>
     <div class="acoes" id="capitulosComNota"></div>
 
@@ -211,8 +222,8 @@
       <div><dt>notas</dt><dd id="fNotas"></dd></div>
     </dl>
     <p class="credito">
-      Texto da Tradução Brasileira (1917), em domínio público, do repositório
-      <a href="https://github.com/damarals/biblias" rel="noopener">damarals/biblias</a>, com a ortografia do arquivo de origem.
+      Cada texto bíblico segue a ortografia do arquivo de origem. Inglês e alemão usam aqui a numeração da Tradução Brasileira,
+      que junta os versículos 16 e 17 de Jó 42 e os 12 e 13 de 2 Coríntios 13.
       Ornamentos desenhados por este site. Letras EB Garamond e Uncial Antiqua, de licença aberta (OFL).
     </p>
   </section>
@@ -228,6 +239,7 @@
 </aside>
 
 <script src="dados/tb.js"></script>
+<script src="dados/idiomas.js"></script>
 <script src="dados/fontes.js"></script>
 <script src="dados/notas.js"></script>
 <script src="dados/contextos.js"></script>
@@ -235,11 +247,14 @@
 <script src="conteudo.js"></script>
 <script src="busca.js"></script>
 <script src="plano.js"></script>
+<script src="marcas.js"></script>
 <script src="copia.js"></script>
 <script src="paginas.js"></script>
 <script src="ornamentos.js"></script>
 <script src="guarda.js"></script>
+<script src="idioma.js"></script>
 <script src="livro.js"></script>
+<script src="lidos.js"></script>
 <script src="leitor.js"></script>
 </body>
 </html>

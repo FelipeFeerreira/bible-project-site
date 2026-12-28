@@ -10,18 +10,28 @@ const pasta = dirname(fileURLToPath(import.meta.url));
 
 export const ARQUIVOS = {
   BIBLIA: "tb.js",
+  IDIOMAS: "idiomas.js",
   NOTAS: "notas.js",
   CONTEXTOS: "contextos.js",
   EPOCA: "epoca.js",
   FONTES: "fontes.js",
 };
 
-export function lerDado(nome) {
-  const cru = readFileSync(join(pasta, ARQUIVOS[nome]), "utf8");
+function lerArquivo(arquivo, nome) {
+  const cru = readFileSync(join(pasta, arquivo), "utf8");
   const inicio = `var ${nome} = `;
   const de = cru.indexOf(inicio);
-  if (de === -1) throw new Error(`${ARQUIVOS[nome]} não declara ${nome}`);
+  if (de === -1) throw new Error(`${arquivo} não declara ${nome}`);
   return JSON.parse(cru.slice(de + inicio.length).trim().replace(/;$/, ""));
+}
+
+export function lerDado(nome) {
+  return lerArquivo(ARQUIVOS[nome], nome);
+}
+
+/* Os capítulos de um livro em inglês ("en") ou alemão ("de"), na forma de `caps`. */
+export function lerTexto(idioma, livro) {
+  return lerArquivo(`${idioma}/${livro}.js`, `TEXTO_${idioma.toUpperCase()}_${livro}`);
 }
 
 export function lerTudo() {

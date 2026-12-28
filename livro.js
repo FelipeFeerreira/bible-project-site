@@ -24,7 +24,7 @@ function livroAtual() {
 }
 
 function capituloAtual() {
-  return livroAtual().caps[posicao.capitulo - 1];
+  return textoDoLivro(idioma, posicao.livro)[posicao.capitulo - 1];
 }
 
 function refAtual() {
@@ -37,7 +37,8 @@ function semMovimento() {
 
 /* ------------------------------------------------------------- capítulo → blocos */
 
-/* Um bloco por versículo, com a letra de cada nota já decidida (a, b, c… no capítulo inteiro). */
+/* Um bloco por versículo, com a letra de cada nota já decidida (a, b, c… no capítulo inteiro).
+   A nota aponta uma palavra do português; em outra língua a chamada vai para o fim do versículo. */
 function blocosDoCapitulo() {
   var livro = livroAtual().c;
   var letra = 0;
@@ -48,7 +49,7 @@ function blocosDoCapitulo() {
     return {
       verso: i + 1,
       notas: notas,
-      palavras: palavrasDoVerso(texto, notas.map(function (x) { return x.nota; })),
+      palavras: palavrasDoVerso(texto, notas.map(function (x) { return idioma.pasta ? {} : x.nota; })),
     };
   });
 }
@@ -80,7 +81,7 @@ function versoHtml(bloco, trecho) {
     ? '<button class="verso-n" type="button" data-abrir-verso="' + bloco.verso + '"><span>' + bloco.verso + "</span></button>"
     : "";
   var corta = trecho.ate < bloco.palavras.length ? " verso-corta" : "";
-  return '<div class="verso' + corta + '" role="listitem" data-verso="' + bloco.verso + '">' + numero + '<p class="verso-t">' + palavras + "</p></div>";
+  return '<div class="verso' + corta + '" role="listitem" data-verso="' + bloco.verso + '">' + numero + '<p class="verso-t"><span class="tinta">' + palavras + "</span></p></div>";
 }
 
 function notaDeRodapeHtml(bloco, item) {
@@ -109,9 +110,10 @@ function paginaDeTexto(pagina) {
   return '<div class="pagina pagina-texto">' + correnteHtml() +
     (pagina.primeira
       ? '<header class="cabeca-cap">' + ornCabeca(posicao.livro) + "<h2>" + (livroUI.duplo ? "" : esc(livroAtual().n) + " · ") +
-        "Capítulo " + romano(posicao.capitulo) + "</h2></header>"
+        "Capítulo " + romano(posicao.capitulo) + "</h2>" +
+        (idioma.pasta ? "<p>" + esc(idioma.versao) + " · notas em português</p>" : "") + "</header>"
       : "") +
-    '<div class="corpo" role="list">' + pagina.trechos.map(function (t) { return versoHtml(blocos[t.bloco], t); }).join("") + "</div>" +
+    '<div class="corpo" role="list" lang="' + idioma.lingua + '">' + pagina.trechos.map(function (t) { return versoHtml(blocos[t.bloco], t); }).join("") + "</div>" +
     (notas ? '<div class="notas-pe" role="group" aria-label="Notas de rodapé">' + notas + "</div>" : "") +
     '<div class="margem"></div></div>';
 }
@@ -136,19 +138,20 @@ function paginaDeFim() {
   var proximo = vizinho(1);
   return '<div class="pagina pagina-fim">' + correnteHtml() + '<div class="fim-miolo">' + ornRemate(posicao.livro) +
     '<p class="fim-titulo">Fim do capítulo ' + romano(posicao.capitulo) + "</p>" +
+    '<div class="fim-lido" data-lido><button class="btn" type="button" data-alternar-lido></button><p role="status"></p></div>' +
     '<div class="fim-acoes"><button class="btn" type="button" data-vista="contexto">Entender este capítulo</button>' +
     '<button class="btn" type="button" data-vista="aplicar">Aplicar este capítulo</button>' +
     (epoca.length ? '<button class="btn" type="button" data-vista="epoca">Como se lia na época</button>' : "") +
     (proximo ? '<button class="btn btn-cheio" type="button" data-proximo-capitulo>Seguir para ' +
       esc(BIBLIA.livros[proximo.livro].n + " " + proximo.capitulo) + "</button>" : "") +
-    '</div><p class="credito">Tradução Brasileira, 1917, domínio público</p></div></div>';
+    '</div><p class="credito">' + esc(idioma.versao + ", " + idioma.ano + ", " + idioma.licenca) + "</p></div></div>";
 }
 
 function capaHtml() {
   var guardada = rolagemDoCapitulo(rolagem, livroAtual().c, posicao.capitulo);
   var onde = refAtual() + (guardada && guardada.verso > 1 ? ":" + guardada.verso : "");
   return '<div class="capa"><div class="capa-quadro"><p class="capa-titulo">Bíblia<br>Sagrada</p>' + ornRoseta() +
-    '<p class="capa-sub">Tradução Brasileira<br>1917</p></div>' +
+    '<p class="capa-sub">' + esc(idioma.versao) + "<br>" + esc(idioma.ano) + "</p></div>" +
     '<button class="capa-abrir" type="button" data-abrir-livro>' + (estado.ultimo ? "Continuar em " : "Abrir em ") + esc(onde) + "</button></div>";
 }
 
@@ -287,14 +290,18 @@ function registrarLeitura() {
 
 /* -------------------------------------------------------- anotações sobre a página */
 
-function rotuloDoVerso(n, notas, anotacao, marcado) {
+function rotuloDoVerso(n, notas, anotacao, marcado, cor) {
   return "Versículo " + n + (notas ? ", " + notas + (notas > 1 ? " notas" : " nota") : "") +
-    (anotacao ? ", com anotação sua" : "") + (marcado ? ", marcado" : "") + ". Abrir";
+    (anotacao ? ", com anotação sua" : "") + (marcado ? ", marcado" : "") + (cor ? ", pintado de " + cor : "") + ". Abrir";
 }
 
-/* Marcas na calha, anotações na margem externa e linhas da página pautada. Não muda a paginação. */
+/* Cores, marcas na calha, anotações na margem externa, página pautada e o "lido" do fim. Não muda a paginação. */
 function pintarAnotacoesDoLivro() {
   var livro = livroAtual().c;
+  document.querySelectorAll("#livro .verso").forEach(function (el) {
+    pintarCor(el, corDoVerso(estado, livro, posicao.capitulo, Number(el.getAttribute("data-verso"))));
+  });
+  pintarLidoNoFim();
   document.querySelectorAll("#livro .pagina-texto").forEach(function (pagina) {
     var margem = pagina.querySelector(".margem");
     var corpo = pagina.querySelector(".corpo");
@@ -306,7 +313,8 @@ function pintarAnotacoesDoLivro() {
       var marcado = ehMarcador(estado, livro, posicao.capitulo, n);
       b.classList.toggle("anotado", !!anotacao);
       b.classList.toggle("marcado", marcado);
-      b.setAttribute("aria-label", rotuloDoVerso(n, notasDoVerso(livro, posicao.capitulo, n).length, anotacao, marcado));
+      b.setAttribute("aria-label", rotuloDoVerso(n, notasDoVerso(livro, posicao.capitulo, n).length, anotacao, marcado,
+        corDoVerso(estado, livro, posicao.capitulo, n)));
       if (anotacao && livroUI.duplo) fundo = porNaMargem(margem, corpo, b, n, anotacao, fundo);
     });
   });
@@ -317,6 +325,11 @@ function pintarAnotacoesDoLivro() {
       ? itens.map(function (x) { return "<p><b>" + x.n + "</b> " + esc(x.texto) + "</p>"; }).join("")
       : "<p>Nenhuma ainda neste capítulo. Abra o número de um versículo para escrever.</p>";
   });
+}
+
+function pintarCor(el, cor) {
+  if (cor) el.setAttribute("data-cor", cor);
+  else el.removeAttribute("data-cor");
 }
 
 /* Põe a anotação ao lado do versículo, sem subir em cima da anterior. Devolve onde ela termina. */
@@ -391,21 +404,27 @@ function vizinho(sentido) {
 
 function virar(sentido) {
   terminarVirada();
+  desistirDoTexto();
   if (!livroUI.aberto) {
     if (sentido > 0) abrirLivro();
     return;
   }
   var passo = livroUI.duplo ? 2 : 1;
   var destino = livroUI.indice + sentido * passo;
-  var antes = faces(livroUI.indice);
-  if (destino < 0 || destino >= livroUI.paginas.length) {
-    var v = vizinho(sentido);
-    if (!v) return;
-    trocarCapitulo(v.livro, v.capitulo);
-    destino = sentido > 0 ? 0 : Math.floor((livroUI.paginas.length - 1) / passo) * passo;
+  if (destino >= 0 && destino < livroUI.paginas.length) {
+    var antes = faces(livroUI.indice);
+    livroUI.indice = destino;
+    animarTroca(antes, sentido);
+    return;
   }
-  livroUI.indice = destino;
-  animarTroca(antes, sentido);
+  var v = vizinho(sentido);
+  if (!v) return;
+  comTexto(v.livro, function () {
+    var daqui = faces(livroUI.indice);
+    trocarCapitulo(v.livro, v.capitulo);
+    livroUI.indice = sentido > 0 ? 0 : Math.floor((livroUI.paginas.length - 1) / passo) * passo;
+    animarTroca(daqui, sentido);
+  });
 }
 
 function animarTroca(antes, sentido) {
@@ -428,14 +447,16 @@ function trocarCapitulo(livro, capitulo) {
 
 /* Abre num versículo qualquer, vindo do índice, do plano ou de uma anotação. */
 function irPara(livro, capitulo, verso) {
-  terminarVirada();
-  livroUI.aberto = true;
-  mostrarVista("leitura");
-  trocarCapitulo(livro, capitulo);
-  livroUI.indice = verso ? indiceDoVerso(verso) : 0;
-  pintarLivro();
-  registrarLeitura();
-  if (verso) realcarVerso(verso);
+  comTexto(livro, function () {
+    terminarVirada();
+    livroUI.aberto = true;
+    mostrarVista("leitura");
+    trocarCapitulo(livro, capitulo);
+    livroUI.indice = verso ? indiceDoVerso(verso) : 0;
+    pintarLivro();
+    registrarLeitura();
+    if (verso) realcarVerso(verso);
+  });
 }
 
 function realcarVerso(verso) {
@@ -491,10 +512,11 @@ function ligarLivro() {
   $("btnDepois").addEventListener("click", function () { virar(1); });
 
   $("livro").addEventListener("click", function (ev) {
-    var b = ev.target.closest("[data-abrir-verso], [data-abrir-livro], [data-proximo-capitulo]");
+    var b = ev.target.closest("[data-abrir-verso], [data-abrir-livro], [data-proximo-capitulo], [data-alternar-lido]");
     if (!b) return;
     if (b.hasAttribute("data-abrir-livro")) mostrarVista("leitura");
     else if (b.hasAttribute("data-proximo-capitulo")) virar(1);
+    else if (b.hasAttribute("data-alternar-lido")) { alternarLido(livroAtual().c, posicao.capitulo); pintarLidoNoFim(); }
     else abrirVerso(Number(b.getAttribute("data-abrir-verso")), b);
   });
 
