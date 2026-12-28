@@ -123,7 +123,7 @@ function notaDoVerso(estudo, livro, capitulo, verso) {
 function definirAplicacao(estudo, livro, capitulo, campo, texto) {
   var k = chaveCapitulo(livro, capitulo);
   var atual = estudo.aplicacao[k] || { hoje: "", semana: "" };
-  atual[campo] = String(texto == null ? "" : texto).slice(0, 600);
+  atual[campo] = String(texto == null ? "" : texto);
   if (!atual.hoje && !atual.semana) delete estudo.aplicacao[k];
   else estudo.aplicacao[k] = atual;
   return estudo.aplicacao[k] || { hoje: "", semana: "" };
@@ -163,14 +163,6 @@ function lerRolagem(bruto) {
 
 function chaveRolagem(livro, capitulo) {
   return livro + "." + capitulo;
-}
-
-/** 0 a 100: quanto do capítulo já passou pela tela, pelo último versículo lido. */
-function progressoDaRolagem(entrada) {
-  if (!entrada || !entrada.verso) return 0;
-  var total = Math.max(1, Number(entrada.total) || 1);
-  var pct = Math.round((Math.min(entrada.verso, total) / total) * 100);
-  return Math.min(100, Math.max(0, pct));
 }
 
 function guardarRolagem(mapa, livro, capitulo, verso, total, quando) {
